@@ -99,7 +99,7 @@ Highly optimized Linux 4.14 kernel with 90 FPS gaming performance, <0.3ms touch 
 - CPU: MediaTek MT6768 (Cortex-A75 + Cortex-A55 big.LITTLE)
 - GPU: Mali-G52 MP2 r19p0 (MTK optimized version, highly tuned)
 - RAM: 4GB/6GB/8GB
-- Android: 11/12/13
+- Android: 11/12/13/14/15/16 and lastest
 - Linux Kernel: 4.14 (Android LTS)
 
 ---
@@ -128,40 +128,6 @@ Improvement: 10x more consistent, better competitive performance
 ```
 
 ---
-
-## ⚙️ Installation
-
-### Prerequisites
-```bash
-# Install build tools
-sudo apt-get install -y build-essential bc bison flex openssl libssl-dev libelf-dev
-sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
-```
-
-### Build Kernel
-```bash
-cd ~/a32
-make clean && make a32_vigus_defconfig
-make -j$(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image.gz-dtb
-```
-
-**Build Time:** 30-60 minutes
-
-### Flash to Device
-```bash
-adb reboot bootloader
-fastboot flash boot arch/arm64/boot/Image.gz-dtb
-fastboot reboot
-```
-
-### Verify Installation
-```bash
-adb shell uname -r
-# Should show: 4.14.x (Gaming Inferno optimized)
-
-adb shell dmesg | grep -i "optimization\|latency\|mali"
-# Should show optimization modules loading
-```
 
 ---
 
@@ -462,4 +428,5 @@ Your Samsung A32 now has gaming performance on par with flagship devices.
 **Last Updated:** March 1, 2026  
 **Kernel Version:** 4.14 (Gaming Inferno Optimized)  
 **Status:** ✅ Production Ready
+
 
