@@ -3,16 +3,16 @@
 #u can use zyc clang 14 if u're unsure what toolchain to use. goodluck building sir
 #edit the zyc clang directory name accordingly to ur toolchain.
 
-export CROSS_COMPILE=~/zyc-clang/bin/aarch64-linux-gnu-
-export LD=~/zyc-clang/bin/ld.lld
-export OBJCOPY=~/zyc-clang/bin/llvm-objcopy
-export AS=~/zyc-clang/bin/llvm-as
-export NM=~/zyc-clang/bin/llvm-nm
-export STRIP=~/zyc-clang/bin/llvm-strip
-export OBJDUMP=~/zyc-clang/bin/llvm-objdump
-export READELF=~/zyc-clang/bin/llvm-readelf
-export CC=~/zyc-clang/bin/clang
-export CROSS_COMPILE_ARM32=~/zyc-clang/bin/arm-linux-gnueabi-
+export CROSS_COMPILE=~/zyc_clang-14/bin/aarch64-linux-gnu-
+export LD=~/zyc_clang-14/bin/ld.lld
+export OBJCOPY=~/zyc_clang-14/bin/llvm-objcopy
+export AS=~/zyc_clang-14/bin/llvm-as
+export NM=~/zyc_clang-14/bin/llvm-nm
+export STRIP=~/zyc_clang-14/bin/llvm-strip
+export OBJDUMP=~/zyc_clang-14/bin/llvm-objdump
+export READELF=~/zyc_clang-14/bin/llvm-readelf
+export CC=~/zyc_clang-14/bin/clang
+export CROSS_COMPILE_ARM32=~/zyc_clang/bin/arm-linux-gnueabi-
 export ARCH=arm64
 export ANDROID_MAJOR_VERSION=r
 

@@ -1501,6 +1501,7 @@ config HZ_FIXED
 choice
 	depends on HZ_FIXED = 0
 	prompt "Timer frequency"
+	default HZ_1000
 
 config HZ_100
 	bool "100 Hz"

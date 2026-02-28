@@ -1,0 +1,12 @@
+--- kernel/sched/Makefile
++++ kernel/sched/Makefile
+@@ -35,6 +35,9 @@ obj-y += hmp.o
+ obj-y += fair.o rt.o deadline.o
+ obj-y += cputime.o
+ obj-y += idle.o
++obj-$(CONFIG_SCHED_CACHE_AWARE) += cache_aware_sched.o
++obj-y += cpu_prefetch_tune.o
++obj-y += memory_latency_opts.o
+ obj-y += core.o syscalls.o loadavg.o clock.o cputime.o
+ obj-y += idle_task.o fair.o rt.o deadline.o
+ obj-$(CONFIG_SMP) += loadavg.o

@@ -31,3 +31,16 @@ obj-$(CONFIG_CPU_FREQ) += cpufreq.o
 obj-$(CONFIG_CPU_FREQ_GOV_SCHEDUTIL) += cpufreq_schedutil.o
 obj-$(CONFIG_MEMBARRIER) += membarrier.o
 obj-$(CONFIG_PSI) += psi.o
+
+# Cache Optimization Modules
+obj-$(CONFIG_CACHE_AWARE_SCHED) += cache_aware_sched.o
+obj-$(CONFIG_CPU_PREFETCH_TUNE) += cpu_prefetch_tune.o
+obj-$(CONFIG_MEMORY_LATENCY_OPTS) += memory_latency_opts.o
+obj-$(CONFIG_EAS_OPTIMIZATION) += eas_optimization.o
+obj-$(CONFIG_IRQ_OPTIMIZATION) += irq_optimization.o
+obj-$(CONFIG_CPUFREQ_OPTIMIZATION) += cpufreq_optimization.o
+obj-$(CONFIG_TIMER_OPTIMIZATION) += timer_optimization.o
+obj-$(CONFIG_WORKQUEUE_OPTIMIZATION) += workqueue_optimization.o
+obj-$(CONFIG_MEMORY_OPTIMIZATION) += memory_optimization.o
+obj-$(CONFIG_MALI_GPU_OPTIMIZATION) += mali_gpu_optimization.o
+obj-$(CONFIG_SCHED_LATENCY_REDUCTION) += sched_latency_reduction.o

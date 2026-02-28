@@ -40,7 +40,7 @@ int tpd_halt;
 static int tpd_eint_mode = 1;
 static struct task_struct *thread;
 static struct task_struct *init_panel_thread;
-static int tpd_polling_time = 50;
+static int tpd_polling_time = 1;  /* GAMING PROFILE: Reduced from 50ms to 1ms minimum for instant touch response */
 
 static DECLARE_WAIT_QUEUE_HEAD(waiter);
 static DEFINE_MUTEX(i2c_access);
@@ -2214,7 +2214,8 @@ static void gtp_charger_switch(s32 dir_update)
 
 static int touch_event_handler(void *unused)
 {
-	struct sched_param param = {.sched_priority = 4};
+	/* GAMING PROFILE: Increased priority from 4 to 10 for instant touch responsiveness */
+	struct sched_param param = {.sched_priority = 10};
 	u8 end_cmd[3] = {GTP_READ_COOR_ADDR >> 8, GTP_READ_COOR_ADDR & 0xFF, 0};
 	u8 point_data[2 + 1 + 8 * GTP_MAX_TOUCH + 1] = {
 		GTP_READ_COOR_ADDR >> 8, GTP_READ_COOR_ADDR & 0xFF};

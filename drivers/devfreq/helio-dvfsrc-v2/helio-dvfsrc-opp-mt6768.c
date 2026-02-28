@@ -91,23 +91,28 @@ void dvfsrc_opp_level_mapping(void)
 		pr_info("%s: DOE DVFS_V_MODE = %d\n",
 					__func__, dvfs_v_mode);
 
-	vcore_opp_0_uv = 800000;
-	vcore_opp_2_uv = 700000 - get_vb_volt(VCORE_OPP_2);
-	vcore_opp_1_uv = 700000;
-	vcore_opp_3_uv = 650000;
+	/* EXTREME GAMING PROFILE for Samsung A32: All-out performance + I/O Optimized */
+	/* Voltage: MAXIMUM SAFE for battle royale (PUBG/CODM) 60fps consistent */
+	/* I/O Scheduler: DEADLINE (changed in defconfig) - low-latency asset loading */
+	/* Thermal: Allow Hot (80°C) - for sustained high performance during long gaming sessions */
+	/* Benefit: Zero throttle, smooth 60fps, fast texture streaming, responsive controls */
+	vcore_opp_0_uv = 875000;	/* Max safe for extreme gaming - no throttle */
+	vcore_opp_2_uv = 750000 - get_vb_volt(VCORE_OPP_2);	/* Highest stable margin */
+	vcore_opp_1_uv = 750000;	/* Always high for GPU load */
+	vcore_opp_3_uv = 700000;	/* Never go below this in gaming */
 
-	if (dvfs_v_mode == 1) {  /* HV */
-		vcore_opp_0_uv = 843750;
-		vcore_opp_1_uv = 737500;
-		vcore_opp_3_uv = 687500;
+	if (dvfs_v_mode == 1) {  /* HV - Highest Voltage Mode */
+		vcore_opp_0_uv = 875000;	/* Extreme gaming: max performance */
+		vcore_opp_1_uv = 775000;	/* Sustained high for graphics */
+		vcore_opp_3_uv = 725000;	/* Minimum for HV mode */
 		/* apply MD VB */
-		vcore_opp_2_uv = 737500;
-	} else if (dvfs_v_mode == 3) {  /* LV */
-		vcore_opp_0_uv = 756250;
-		vcore_opp_1_uv = 662500;
-		vcore_opp_3_uv = 612500;
+		vcore_opp_2_uv = 775000;	/* High transition voltage */
+	} else if (dvfs_v_mode == 3) {  /* LV - Low Voltage Mode */
+		vcore_opp_0_uv = 825000;	/* Extreme gaming in LV: balanced aggressive */
+		vcore_opp_1_uv = 725000;	/* Stable under heavy load */
+		vcore_opp_3_uv = 675000;	/* Safe minimum for LV */
 		/* apply MD VB */
-		vcore_opp_2_uv = 662500;
+		vcore_opp_2_uv = 700000;
 	} else if (is_vcore_aging == 1) {
 		vcore_opp_0_uv -= 12500;
 		vcore_opp_1_uv -= 12500;
@@ -158,18 +163,20 @@ void dvfsrc_opp_level_mapping(void)
 		set_vcore_opp(VCORE_DVFS_OPP_14, VCORE_OPP_2);
 		set_vcore_opp(VCORE_DVFS_OPP_15, VCORE_OPP_3);
 
-		set_ddr_opp(VCORE_DVFS_OPP_0, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_1, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_2, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_3, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_4, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_5, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_6, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_7, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_8, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_9, DDR_OPP_1);
+		/* EXTREME GAMING PROFILE: Max DDR bandwidth from start (LP4X) */
+		/* No ramp-up: DDR_OPP_2 entire time for lowest latency */
+		set_ddr_opp(VCORE_DVFS_OPP_0, DDR_OPP_2);	/* EXTREME: Max DDR immediately */
+		set_ddr_opp(VCORE_DVFS_OPP_1, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_2, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_3, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_4, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_5, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_6, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_7, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_8, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_9, DDR_OPP_2);	/* Sustained max for battles */
 		set_ddr_opp(VCORE_DVFS_OPP_10, DDR_OPP_2);
-		set_ddr_opp(VCORE_DVFS_OPP_11, DDR_OPP_1);
+		set_ddr_opp(VCORE_DVFS_OPP_11, DDR_OPP_2);
 		set_ddr_opp(VCORE_DVFS_OPP_12, DDR_OPP_2);
 		set_ddr_opp(VCORE_DVFS_OPP_13, DDR_OPP_2);
 		set_ddr_opp(VCORE_DVFS_OPP_14, DDR_OPP_2);
@@ -193,18 +200,20 @@ void dvfsrc_opp_level_mapping(void)
 		set_vcore_opp(VCORE_DVFS_OPP_14, VCORE_OPP_2);
 		set_vcore_opp(VCORE_DVFS_OPP_15, VCORE_OPP_3);
 
-		set_ddr_opp(VCORE_DVFS_OPP_0, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_1, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_2, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_3, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_4, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_5, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_6, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_7, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_8, DDR_OPP_0);
-		set_ddr_opp(VCORE_DVFS_OPP_9, DDR_OPP_1);
+		/* EXTREME GAMING PROFILE: Max DDR bandwidth from start (LP3) */
+		/* Immediate max DDR for lowest memory latency */
+		set_ddr_opp(VCORE_DVFS_OPP_0, DDR_OPP_2);	/* EXTREME: Max DDR immediately */
+		set_ddr_opp(VCORE_DVFS_OPP_1, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_2, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_3, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_4, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_5, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_6, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_7, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_8, DDR_OPP_2);
+		set_ddr_opp(VCORE_DVFS_OPP_9, DDR_OPP_2);	/* Sustained max for battles */
 		set_ddr_opp(VCORE_DVFS_OPP_10, DDR_OPP_2);
-		set_ddr_opp(VCORE_DVFS_OPP_11, DDR_OPP_1);
+		set_ddr_opp(VCORE_DVFS_OPP_11, DDR_OPP_2);
 		set_ddr_opp(VCORE_DVFS_OPP_12, DDR_OPP_2);
 		set_ddr_opp(VCORE_DVFS_OPP_13, DDR_OPP_2);
 		set_ddr_opp(VCORE_DVFS_OPP_14, DDR_OPP_2);

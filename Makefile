@@ -2,8 +2,8 @@
 VERSION = 4
 PATCHLEVEL = 14
 SUBLEVEL = 356
-EXTRAVERSION = -openela
-NAME = Petit Gorille
+EXTRAVERSION = -
+NAME = Gaming Abis - MT6768 All-Out Performance
 
 # *DOCUMENTATION*
 # To see a list of typical targets execute "make help"

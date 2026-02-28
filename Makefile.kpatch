@@ -1,0 +1,164 @@
+# KPatch-Next Integration Makefile
+# This Makefile provides convenient targets for building and integrating KPatch-Next
+
+.PHONY: help check-config build-kpimg build-kptools build-kpatch patch-kernel clean help
+
+# Configuration
+KPATCH_DIR = kpatch-next
+KERNEL_DIR = .
+KERNEL_IMAGE ?= arch/arm64/boot/Image.gz
+OUTPUT_DIR ?= out/
+ANDROID ?= 1
+
+# Default TARGET_COMPILE if not set
+TARGET_COMPILE ?= aarch64-none-elf-
+
+# Colors for output
+BLUE := \033[0;34m
+GREEN := \033[0;32m
+YELLOW := \033[1;33m
+RED := \033[0;31m
+NC := \033[0m
+
+help:
+	@echo "$(BLUE)╔════════════════════════════════════╗$(NC)"
+	@echo "$(BLUE)║  KPatch-Next Integration Targets   ║$(NC)"
+	@echo "$(BLUE)╚════════════════════════════════════╝$(NC)"
+	@echo ""
+	@echo "$(GREEN)Main Targets:$(NC)"
+	@echo "  make all              - Build kpimg, kptools, and patch kernel (full build)"
+	@echo "  make patch            - Quick patch kernel with pre-built components"
+	@echo "  make check-config     - Verify kernel configuration compatibility"
+	@echo ""
+	@echo "$(GREEN)Component Targets:$(NC)"
+	@echo "  make kpimg            - Build kpimg (kernel-space)"
+	@echo "  make kptools          - Build kptools (patcher utility)"
+	@echo "  make kpatch           - Build kpatch (user-space tools)"
+	@echo ""
+	@echo "$(GREEN)Utility Targets:$(NC)"
+	@echo "  make clean            - Clean all build artifacts"
+	@echo "  make info             - Show current configuration"
+	@echo "  make help             - Show this help message"
+	@echo ""
+	@echo "$(YELLOW)Configuration Variables:$(NC)"
+	@echo "  KERNEL_IMAGE          - Path to kernel image (default: $(KERNEL_IMAGE))"
+	@echo "  OUTPUT_DIR            - Output directory for patched kernel (default: $(OUTPUT_DIR))"
+	@echo "  TARGET_COMPILE        - ARM toolchain prefix (default: $(TARGET_COMPILE))"
+	@echo "  ANDROID               - Android build flag (default: $(ANDROID))"
+	@echo ""
+	@echo "$(YELLOW)Examples:$(NC)"
+	@echo "  make all"
+	@echo "  make patch KERNEL_IMAGE=arch/arm64/boot/Image"
+	@echo "  make kpimg TARGET_COMPILE=~/toolchain/bin/aarch64-none-elf-"
+	@echo ""
+
+info:
+	@echo "$(BLUE)Current Configuration:$(NC)"
+	@echo "  Kernel Directory:     $(KERNEL_DIR)"
+	@echo "  KPatch Directory:     $(KPATCH_DIR)"
+	@echo "  Kernel Image Path:    $(KERNEL_IMAGE)"
+	@echo "  Output Directory:     $(OUTPUT_DIR)"
+	@echo "  Target Compile:       $(TARGET_COMPILE)"
+	@echo "  Android Build:        $(ANDROID)"
+	@echo "  Architecture:         arm64"
+
+check-config:
+	@echo "$(BLUE)[*] Checking kernel configuration...$(NC)"
+	@if [ -f .config ]; then \
+		if grep -q "^CONFIG_KALLSYMS=y" .config; then \
+			echo "$(GREEN)[✓] CONFIG_KALLSYMS=y$(NC) - OK"; \
+			if grep -q "^CONFIG_KALLSYMS_ALL=y" .config; then \
+				echo "$(GREEN)[✓] CONFIG_KALLSYMS_ALL=y$(NC) - Optimal"; \
+			else \
+				echo "$(YELLOW)[!] CONFIG_KALLSYMS_ALL not enabled$(NC) - Basic mode"; \
+			fi; \
+		else \
+			echo "$(RED)[✗] CONFIG_KALLSYMS not found or disabled$(NC)"; \
+			echo "    Please enable CONFIG_KALLSYMS=y in your kernel config"; \
+			exit 1; \
+		fi; \
+	else \
+		echo "$(YELLOW)[!] No .config found. Continuing anyway...$(NC)"; \
+	fi
+
+kpimg: check-config
+	@echo ""
+	@echo "$(BLUE)[*] Building kpimg...$(NC)"
+	@cd $(KPATCH_DIR)/kernel && \
+	export TARGET_COMPILE=$(TARGET_COMPILE) && \
+	make clean > /dev/null 2>&1 || true && \
+	make || { echo "$(RED)[✗] kpimg build failed$(NC)"; exit 1; }
+	@echo "$(GREEN)[✓] kpimg built successfully$(NC)"
+	@echo "    Output: $(KPATCH_DIR)/kernel/kpimg"
+
+kptools: check-config
+	@echo ""
+	@echo "$(BLUE)[*] Building kptools...$(NC)"
+	@cd $(KPATCH_DIR)/tools && \
+	export TARGET_COMPILE=$(TARGET_COMPILE) && \
+	export ANDROID=$(ANDROID) && \
+	make clean > /dev/null 2>&1 || true && \
+	make || { echo "$(RED)[✗] kptools build failed$(NC)"; exit 1; }
+	@echo "$(GREEN)[✓] kptools built successfully$(NC)"
+	@echo "    Output: $(KPATCH_DIR)/tools/kptools"
+
+kpatch: check-config
+	@echo ""
+	@echo "$(BLUE)[*] Building kpatch (user-space)...$(NC)"
+	@cd $(KPATCH_DIR)/user && \
+	export ANDROID=$(ANDROID) && \
+	make clean > /dev/null 2>&1 || true && \
+	make || { echo "$(RED)[✗] kpatch build failed$(NC)"; exit 1; }
+	@echo "$(GREEN)[✓] kpatch built successfully$(NC)"
+	@echo "    Output: $(KPATCH_DIR)/user/kpatch"
+
+patch-kernel: kpimg kptools
+	@echo ""
+	@echo "$(BLUE)[*] Patching kernel image...$(NC)"
+	@if [ ! -f "$(KERNEL_IMAGE)" ]; then \
+		echo "$(RED)[✗] Kernel image not found: $(KERNEL_IMAGE)$(NC)"; \
+		exit 1; \
+	fi
+	@mkdir -p "$(OUTPUT_DIR)"
+	@$(KPATCH_DIR)/tools/kptools -p "$(KERNEL_IMAGE)" \
+		--kpimg $(KPATCH_DIR)/kernel/kpimg \
+		-o "$(OUTPUT_DIR)Image.gz.kpatched" || { \
+		echo "$(RED)[✗] Kernel patching failed$(NC)"; \
+		exit 1; \
+	}
+	@echo "$(GREEN)[✓] Kernel patched successfully$(NC)"
+	@echo "    Original:  $(KERNEL_IMAGE)"
+	@echo "    Patched:   $(OUTPUT_DIR)Image.gz.kpatched"
+
+all: patch-kernel kpatch
+	@echo ""
+	@echo "$(GREEN)╔════════════════════════════════════╗$(NC)"
+	@echo "$(GREEN)║  Build Complete!                  ║$(NC)"
+	@echo "$(GREEN)╚════════════════════════════════════╝$(NC)"
+	@echo ""
+	@echo "Components built:"
+	@echo "  $(GREEN)[✓]$(NC) kpimg - Kernel-space patcher"
+	@echo "  $(GREEN)[✓]$(NC) kptools - Patcher utility"
+	@echo "  $(GREEN)[✓]$(NC) kpatch - User-space tools"
+	@echo "  $(GREEN)[✓]$(NC) Patched kernel image"
+	@echo ""
+	@echo "Next steps:"
+	@echo "  1. Verify patched kernel: file $(OUTPUT_DIR)Image.gz.kpatched"
+	@echo "  2. Backup original: cp $(KERNEL_IMAGE) $(KERNEL_IMAGE).backup"
+	@echo "  3. Deploy patched: cp $(OUTPUT_DIR)Image.gz.kpatched $(KERNEL_IMAGE)"
+	@echo ""
+
+patch: patch-kernel
+	@echo ""
+	@echo "$(GREEN)[✓] Kernel patching complete$(NC)"
+	@echo "    Output: $(OUTPUT_DIR)Image.gz.kpatched"
+
+clean:
+	@echo "$(BLUE)[*] Cleaning build artifacts...$(NC)"
+	@cd $(KPATCH_DIR)/kernel && make clean > /dev/null 2>&1 || true
+	@cd $(KPATCH_DIR)/tools && make clean > /dev/null 2>&1 || true
+	@cd $(KPATCH_DIR)/user && make clean > /dev/null 2>&1 || true
+	@rm -rf $(OUTPUT_DIR)
+	@echo "$(GREEN)[✓] Clean complete$(NC)"
+
+.DEFAULT_GOAL := help

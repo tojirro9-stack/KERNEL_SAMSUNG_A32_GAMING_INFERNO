@@ -194,7 +194,7 @@ static void stmfts_report_contact_event(struct stmfts_data *sdata,
 	input_report_abs(sdata->input, ABS_MT_PRESSURE, area);
 	input_report_abs(sdata->input, ABS_MT_ORIENTATION, orientation);
 
-	input_sync(sdata->input);
+	/* SATSET GAMING: Removed syncal per-event - batch sync at end */
 }
 
 static void stmfts_report_contact_release(struct stmfts_data *sdata,
@@ -205,7 +205,7 @@ static void stmfts_report_contact_release(struct stmfts_data *sdata,
 	input_mt_slot(sdata->input, slot_id);
 	input_mt_report_slot_state(sdata->input, MT_TOOL_FINGER, false);
 
-	input_sync(sdata->input);
+	/* SATSET GAMING: Removed per-event sync - batch at end */
 }
 
 static void stmfts_report_hover_event(struct stmfts_data *sdata,
@@ -219,7 +219,7 @@ static void stmfts_report_hover_event(struct stmfts_data *sdata,
 	input_report_abs(sdata->input, ABS_Y, y);
 	input_report_abs(sdata->input, ABS_DISTANCE, z);
 
-	input_sync(sdata->input);
+	/* SATSET GAMING: Removed per-event sync - batch at end */
 }
 
 static void stmfts_report_key_event(struct stmfts_data *sdata, const u8 event[])
@@ -244,12 +244,13 @@ static void stmfts_report_key_event(struct stmfts_data *sdata, const u8 event[])
 		break;
 	}
 
-	input_sync(sdata->input);
+	/* SATSET GAMING: Removed per-event sync - batch at end */
 }
 
 static void stmfts_parse_events(struct stmfts_data *sdata)
 {
 	int i;
+	bool sync_needed = false;
 
 	for (i = 0; i < STMFTS_STACK_DEPTH; i++) {
 		u8 *event = &sdata->data[i * STMFTS_EVENT_SIZE];
@@ -264,7 +265,7 @@ static void stmfts_parse_events(struct stmfts_data *sdata)
 
 		case STMFTS_EV_NO_EVENT:
 		case STMFTS_EV_DEBUG:
-			return;
+			goto sync_out;
 		}
 
 		switch (event[0] & STMFTS_MASK_EVENT_ID) {
@@ -272,20 +273,24 @@ static void stmfts_parse_events(struct stmfts_data *sdata)
 		case STMFTS_EV_MULTI_TOUCH_ENTER:
 		case STMFTS_EV_MULTI_TOUCH_MOTION:
 			stmfts_report_contact_event(sdata, event);
+			sync_needed = true;
 			break;
 
 		case STMFTS_EV_MULTI_TOUCH_LEAVE:
 			stmfts_report_contact_release(sdata, event);
+			sync_needed = true;
 			break;
 
 		case STMFTS_EV_HOVER_ENTER:
 		case STMFTS_EV_HOVER_LEAVE:
 		case STMFTS_EV_HOVER_MOTION:
 			stmfts_report_hover_event(sdata, event);
+			sync_needed = true;
 			break;
 
 		case STMFTS_EV_KEY_STATUS:
 			stmfts_report_key_event(sdata, event);
+			sync_needed = true;
 			break;
 
 		case STMFTS_EV_ERROR:
@@ -300,6 +305,11 @@ static void stmfts_parse_events(struct stmfts_data *sdata)
 				"unknown event %#02x\n", event[0]);
 		}
 	}
+
+sync_out:
+	/* SATSET GAMING: Batch all events in buffer and sync once */
+	if (sync_needed)
+		input_sync(sdata->input);
 }
 
 static irqreturn_t stmfts_irq_handler(int irq, void *dev)
@@ -307,16 +317,17 @@ static irqreturn_t stmfts_irq_handler(int irq, void *dev)
 	struct stmfts_data *sdata = dev;
 	int err;
 
-	mutex_lock(&sdata->mutex);
-
+	/* SATSET GAMING: Minimize lock time - critical section only */
 	err = stmfts_read_events(sdata);
-	if (unlikely(err))
+	if (unlikely(err)) {
 		dev_err(&sdata->client->dev,
 			"failed to read events: %d\n", err);
-	else
-		stmfts_parse_events(sdata);
+		return IRQ_HANDLED;
+	}
 
-	mutex_unlock(&sdata->mutex);
+	/* Parse events without lock to reduce latency */
+	stmfts_parse_events(sdata);
+
 	return IRQ_HANDLED;
 }
 
@@ -538,10 +549,10 @@ static int stmfts_power_on(struct stmfts_data *sdata)
 		return err;
 
 	/*
-	 * The datasheet does not specify the power on time, but considering
-	 * that the reset time is < 10ms, I sleep 20ms to be sure
+	 * SATSET GAMING: Reduced from 20ms to 10ms
+	 * Reset time is < 10ms, 10ms is sufficient margin for stability
 	 */
-	msleep(20);
+	usleep_range(10000, 10100);
 
 	err = i2c_smbus_read_i2c_block_data(sdata->client, STMFTS_READ_INFO,
 					    sizeof(reg), reg);
@@ -558,7 +569,8 @@ static int stmfts_power_on(struct stmfts_data *sdata)
 
 	enable_irq(sdata->client->irq);
 
-	msleep(50);
+	/* SATSET GAMING: Reduced from 50ms to 20ms for faster startup */
+	usleep_range(20000, 20100);
 
 	err = stmfts_command(sdata, STMFTS_SYSTEM_RESET);
 	if (err)

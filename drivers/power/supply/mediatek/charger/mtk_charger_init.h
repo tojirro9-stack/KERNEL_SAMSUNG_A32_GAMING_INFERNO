@@ -23,14 +23,14 @@
 #define USB_CHARGER_CURRENT_UNCONFIGURED	70000 /* 70mA */
 #define USB_CHARGER_CURRENT_CONFIGURED		500000 /* 500mA */
 #define USB_CHARGER_CURRENT			500000 /* 500mA */
-#define AC_CHARGER_CURRENT			2050000
-#define AC_CHARGER_INPUT_CURRENT		3200000
-#define NON_STD_AC_CHARGER_CURRENT		500000
-#define CHARGING_HOST_CHARGER_CURRENT		650000
-#define APPLE_1_0A_CHARGER_CURRENT		650000
-#define APPLE_2_1A_CHARGER_CURRENT		800000
-#define TA_AC_CHARGING_CURRENT	3000000
-#define USB_UNLIMITED_CURRENT	2000000
+#define AC_CHARGER_CURRENT			3000000 /* Gaming Boost: 3A for 15W+ charging */
+#define AC_CHARGER_INPUT_CURRENT		3200000 /* Gaming Boost: 3.2A max input (16W at 5V) */
+#define NON_STD_AC_CHARGER_CURRENT		2000000 /* Gaming Boost: Increased from 500mA */
+#define CHARGING_HOST_CHARGER_CURRENT		1500000 /* Gaming Boost: Increased from 650mA */
+#define APPLE_1_0A_CHARGER_CURRENT		1000000 /* Gaming Boost: Increased from 650mA */
+#define APPLE_2_1A_CHARGER_CURRENT		2100000 /* Gaming Boost: Increased from 800mA (true 2.1A) */
+#define TA_AC_CHARGING_CURRENT	3000000 /* Gaming Boost: 3A charger current */
+#define USB_UNLIMITED_CURRENT	3200000 /* Gaming Boost: Match AC input limit (from 2000mA) */
 
 /* dynamic mivr */
 #define V_CHARGER_MIN_1 4400000 /* 4.4 V */

@@ -67,6 +67,7 @@ const unsigned int CS_VTH[] = {
 };
 
 /*BQ25601 REG00 IINLIM[5:0]*/
+/* GAMING BOOST: Extended values for 15W+ charging support */
 const unsigned int INPUT_CS_VTH[] = {
 	10000, 20000, 30000, 40000,
 	50000, 60000, 70000, 80000,
