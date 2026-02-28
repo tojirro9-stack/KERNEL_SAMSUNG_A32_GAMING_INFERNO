@@ -201,27 +201,6 @@ CONFIG_ARM64_PTRAUTH=y
 
 ---
 
-## 🔧 Advanced Tuning Scripts
-
-### Elite Gaming Profile
-```bash
-sh apply_elite_gaming_profile.sh
-```
-Applies 16 runtime optimizations for maximum gaming performance.
-
-### Cache Optimization
-```bash
-sh apply_cache_gaming_profile.sh
-```
-Optimizes CPU cache behavior for gaming workloads.
-
-### Reset to Defaults
-```bash
-sh reset_cache_defaults.sh
-```
-Reverts runtime optimizations to baseline.
-
----
 
 ## 📚 Documentation
 
@@ -302,39 +281,6 @@ Improvement: ~30% faster launch
 - 7 touch optimizations
 - 60 FPS gaming profile
 - Initial cache optimizations
-
----
-
-## 📝 Building from Source
-
-### Step 1: Clone & Setup
-```bash
-git clone https://github.com/tojirro9-stack/KERNEL_SAMSUNG_A32_GAMING_INFERNO.git
-cd KERNEL_SAMSUNG_A32_GAMING_INFERNO
-export ARCH=arm64
-export CROSS_COMPILE=aarch64-linux-gnu-
-```
-
-### Step 2: Configure
-```bash
-make a32_vigus_defconfig
-```
-
-### Step 3: Build
-```bash
-make -j$(nproc) Image.gz-dtb
-```
-
-Build artifacts:
-- `arch/arm64/boot/Image.gz-dtb` - Kernel image to flash
-- Original: ~10-15MB (compressed)
-
-### Step 4: Flash
-```bash
-adb reboot bootloader
-fastboot flash boot arch/arm64/boot/Image.gz-dtb
-fastboot reboot
-```
 
 ---
 
@@ -428,5 +374,6 @@ Your Samsung A32 now has gaming performance on par with flagship devices.
 **Last Updated:** March 1, 2026  
 **Kernel Version:** 4.14 (Gaming Inferno Optimized)  
 **Status:** ✅ Production Ready
+
 
 
